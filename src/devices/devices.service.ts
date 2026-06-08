@@ -7,6 +7,7 @@ import {
 import { filter, Subscription } from 'rxjs';
 import { AppGateway } from '../app.gateway';
 import { MqttService } from '../mqtt/mqtt.service';
+import { SupabaseService } from '../supabase/supabase.service';
 import { DeviceState } from './device-state';
 
 const DEVICE_STATE_TOPIC = 'aquarium/tank1/state/devices';
@@ -26,6 +27,7 @@ export class DevicesService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly mqttService: MqttService,
     private readonly appGateway: AppGateway,
+    private readonly supabaseService: SupabaseService,
   ) {}
 
   onModuleInit() {
@@ -63,6 +65,12 @@ export class DevicesService implements OnModuleInit, OnModuleDestroy {
       updatedAt: new Date().toISOString(),
     };
     this.appGateway.emitDevicesState(this.state);
+
+    // Save state update to database
+    void this.supabaseService.saveDeviceState({
+      pump: this.state.pump,
+      aerator: this.state.aerator,
+    });
   }
 
   private publishCommand(topic: string, payload: { state: boolean }) {

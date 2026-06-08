@@ -16,6 +16,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
   private readonly alertChatIds = new Set<number>();
   private bot?: Telegraf;
   private telemetrySubscription?: Subscription;
+  private lastAlertTime = 0;
 
   constructor(
     private readonly devicesService: DevicesService,
@@ -121,6 +122,14 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
+    const now = Date.now();
+    const cooldownMinutes = Number(process.env.ALERT_COOLDOWN_MINUTES ?? 30);
+    const cooldownMs = cooldownMinutes * 60 * 1000;
+
+    if (now - this.lastAlertTime < cooldownMs) {
+      return;
+    }
+
     const message = [
       'Aquarium alert',
       ...alerts,
@@ -130,6 +139,8 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     for (const chatId of this.alertChatIds) {
       await this.bot.telegram.sendMessage(chatId, message);
     }
+
+    this.lastAlertTime = now;
   }
 
   private getAlerts(reading: TelemetryReading) {

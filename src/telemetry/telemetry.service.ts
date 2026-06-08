@@ -7,6 +7,7 @@ import {
 import { filter, Subject, Subscription } from 'rxjs';
 import { AppGateway } from '../app.gateway';
 import { MqttService } from '../mqtt/mqtt.service';
+import { SupabaseService } from '../supabase/supabase.service';
 import { TelemetryReading } from './telemetry-reading';
 
 const TELEMETRY_TOPIC = 'aquarium/tank1/telemetry';
@@ -24,9 +25,28 @@ export class TelemetryService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly mqttService: MqttService,
     private readonly appGateway: AppGateway,
+    private readonly supabaseService: SupabaseService,
   ) {}
 
-  onModuleInit() {
+  async onModuleInit() {
+    // Warm cache with latest telemetry reading from database
+    try {
+      const latestDb = await this.supabaseService.getLatestTelemetry();
+      if (latestDb) {
+        this.readings.push({
+          timestamp: latestDb.created_at || new Date().toISOString(),
+          temperature: latestDb.temperature,
+          ph: latestDb.ph,
+          distance: latestDb.distance,
+          turbidity: latestDb.turbidity,
+        });
+        this.logger.log('Warmed telemetry cache from database.');
+      }
+    } catch (err) {
+      const error = err as Error;
+      this.logger.error(`Failed to warm telemetry cache: ${error.message}`);
+    }
+
     this.subscription = this.mqttService.messages$
       .pipe(filter((message) => message.topic === TELEMETRY_TOPIC))
       .subscribe((message) => this.handleTelemetry(message.payload));
@@ -80,6 +100,9 @@ export class TelemetryService implements OnModuleInit, OnModuleDestroy {
 
     this.updateSubject.next(reading);
     this.appGateway.emitTelemetryUpdate(reading);
+
+    // Persist to Supabase asynchronously
+    void this.supabaseService.saveTelemetry(reading);
   }
 
   private toTelemetryReading(payload: unknown): TelemetryReading | null {
