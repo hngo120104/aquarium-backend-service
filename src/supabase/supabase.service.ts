@@ -76,12 +76,14 @@ export class SupabaseService implements OnModuleInit {
       return;
     }
 
-    const { error } = await this.supabaseClient.from('device_state_logs').insert([
-      {
-        pump: state.pump,
-        aerator: state.aerator,
-      },
-    ]);
+    const { error } = await this.supabaseClient
+      .from('device_state_logs')
+      .insert([
+        {
+          pump: state.pump,
+          aerator: state.aerator,
+        },
+      ]);
 
     if (error) {
       this.logger.error(`Error saving device state log: ${error.message}`);

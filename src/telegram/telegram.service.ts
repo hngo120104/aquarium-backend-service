@@ -97,7 +97,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
 
     bot.command('aerator_on', (ctx) => {
       this.rememberChat(ctx.chat?.id);
-      const result = this.devicesService.setAerator(true);
+      const result = this.devicesService.setAerator(false);
       return ctx.reply(
         `Aerator ON command ${result.published ? 'sent' : 'queued locally only'}.`,
       );
@@ -105,7 +105,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
 
     bot.command('aerator_off', (ctx) => {
       this.rememberChat(ctx.chat?.id);
-      const result = this.devicesService.setAerator(false);
+      const result = this.devicesService.setAerator(true);
       return ctx.reply(
         `Aerator OFF command ${result.published ? 'sent' : 'queued locally only'}.`,
       );

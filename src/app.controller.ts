@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Res } from '@nestjs/common';
+import { join } from 'path';
 import { AppService } from './app.service';
 import { DevicesService } from './devices/devices.service';
 import { TelemetryService } from './telemetry/telemetry.service';
@@ -12,6 +13,11 @@ export class AppController {
   ) {}
 
   @Get()
+  getDashboard(@Res() response) {
+    return response.sendFile(join(process.cwd(), 'public', 'index.html'));
+  }
+
+  @Get('api/health')
   getHealth() {
     return this.appService.getHealth();
   }
@@ -44,5 +50,12 @@ export class AppController {
   @Post('api/devices/aerator')
   setAerator(@Body() body: Record<string, unknown>) {
     return this.devicesService.setAerator(Boolean(body.state));
+  }
+
+  @Post('api/devices/mode')
+  setMode(@Body() body: Record<string, unknown>) {
+    const mode =
+      String(body.mode).trim().toLowerCase() === 'auto' ? 'auto' : 'manual';
+    return this.devicesService.setMode(mode);
   }
 }

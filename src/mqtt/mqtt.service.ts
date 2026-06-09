@@ -43,6 +43,9 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
       this.logger.log(`Connected to MQTT broker at ${url}`);
       this.subscribe('aquarium/tank1/telemetry');
       this.subscribe('aquarium/tank1/state/devices');
+      this.subscribe('aquarium/tank1/state/mode');
+      this.subscribe('aquarium/tank1/system/online');
+      this.subscribe('aquarium/tank1/system/heartbeat');
     });
 
     this.client.on('message', (topic, payloadBuffer) => {

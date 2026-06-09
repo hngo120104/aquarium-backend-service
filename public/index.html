@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aquarium IoT Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glass-bg"></div>
+  <div class="app-container">
+    
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo">
+        <i class="fa-solid fa-fish-fins logo-icon"></i>
+        <h1>Aquarium <span class="accent">IoT Hub</span></h1>
+      </div>
+      <div class="system-status-badge">
+        <span class="status-dot offline" id="system-status-dot"></span>
+        <span id="system-status-text">SYSTEM OFFLINE</span>
+      </div>
+    </header>
+
+    <!-- MAIN GRID LAYOUT -->
+    <main class="dashboard-grid">
+
+      <!-- TELEMETRY SENSORS CARD -->
+      <section class="grid-card span-8 sensor-panel">
+        <div class="card-header">
+          <i class="fa-solid fa-wave-square header-icon"></i>
+          <h2>Telemetry Readings</h2>
+        </div>
+        <div class="sensor-grid">
+          <!-- Temp -->
+          <div class="sensor-item card-temp">
+            <div class="sensor-icon-wrapper">
+              <i class="fa-solid fa-temperature-half"></i>
+            </div>
+            <div class="sensor-details">
+              <span class="label">Temperature</span>
+              <span class="value" id="val-temp">--°C</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="fill-temp" style="width: 0%"></div>
+            </div>
+          </div>
+          <!-- pH -->
+          <div class="sensor-item card-ph">
+            <div class="sensor-icon-wrapper">
+              <i class="fa-solid fa-flask"></i>
+            </div>
+            <div class="sensor-details">
+              <span class="label">pH Level</span>
+              <span class="value" id="val-ph">--</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="fill-ph" style="width: 0%"></div>
+            </div>
+          </div>
+          <!-- Distance -->
+          <div class="sensor-item card-distance">
+            <div class="sensor-icon-wrapper">
+              <i class="fa-solid fa-water"></i>
+            </div>
+            <div class="sensor-details">
+              <span class="label">Water Level (Dist)</span>
+              <span class="value" id="val-distance">-- cm</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="fill-distance" style="width: 0%"></div>
+            </div>
+          </div>
+          <!-- Turbidity -->
+          <div class="sensor-item card-turbidity">
+            <div class="sensor-icon-wrapper">
+              <i class="fa-solid fa-eye-slash"></i>
+            </div>
+            <div class="sensor-details">
+              <span class="label">Turbidity</span>
+              <span class="value" id="val-turbidity">-- NTU</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="fill-turbidity" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTROL PANEL -->
+      <section class="grid-card span-4 control-panel">
+        <div class="card-header">
+          <i class="fa-solid fa-sliders header-icon"></i>
+          <h2>Control Center</h2>
+        </div>
+        
+        <div class="controls-list">
+          <!-- Mode Toggle -->
+          <div class="control-item">
+            <div class="control-info">
+              <span class="control-title">Auto Mode</span>
+              <span class="control-subtitle">Automate pump and aerator based on sensors</span>
+            </div>
+            <label class="switch-toggle">
+              <input type="checkbox" id="btn-mode">
+              <span class="slider-round"></span>
+            </label>
+          </div>
+
+          <!-- Pump Control -->
+          <div class="control-item">
+            <div class="control-info">
+              <span class="control-title">Filter Pump</span>
+              <span class="control-subtitle">Turn water filter pump ON or OFF</span>
+            </div>
+            <label class="switch-toggle">
+              <input type="checkbox" id="btn-pump">
+              <span class="slider-round"></span>
+            </label>
+          </div>
+
+          <!-- Aerator Control -->
+          <div class="control-item">
+            <div class="control-info">
+              <span class="control-title">Air Aerator</span>
+              <span class="control-subtitle">Turn oxygen aerator ON or OFF</span>
+            </div>
+            <label class="switch-toggle">
+              <input type="checkbox" id="btn-aerator">
+              <span class="slider-round"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- UPTIME STATISTICS CARD -->
+      <section class="grid-card span-12 uptime-panel">
+        <div class="card-header">
+          <i class="fa-solid fa-chart-line header-icon"></i>
+          <h2>Uptime Statistics</h2>
+        </div>
+        <div class="uptime-grid">
+          <!-- System Uptime -->
+          <div class="uptime-item" id="card-uptime-sys">
+            <i class="fa-solid fa-microchip icon"></i>
+            <span class="uptime-label">SYSTEM ONTIME</span>
+            <span class="uptime-time" id="time-sys">00:00:00</span>
+          </div>
+          <!-- Pump Uptime -->
+          <div class="uptime-item" id="card-uptime-pump">
+            <i class="fa-solid fa-square-poll-vertical icon"></i>
+            <span class="uptime-label">PUMP ACTIVE TIME</span>
+            <span class="uptime-time" id="time-pump">00:00:00</span>
+          </div>
+          <!-- Aerator Uptime -->
+          <div class="uptime-item" id="card-uptime-aerator">
+            <i class="fa-solid fa-wind icon"></i>
+            <span class="uptime-label">AERATOR ACTIVE TIME</span>
+            <span class="uptime-time" id="time-aerator">00:00:00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- REAL-TIME TREND CHART CARD -->
+      <section class="grid-card span-12 chart-panel">
+        <div class="card-header">
+          <i class="fa-solid fa-chart-area header-icon"></i>
+          <h2>Real-time Telemetry Trend</h2>
+        </div>
+        <div class="chart-container">
+          <canvas id="telemetryChart"></canvas>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>Fish Tank IoT Web Controller &bull; Built with NestJS, Socket.io and Supabase</p>
+    </footer>
+
+  </div>
+
+  <!-- External Library CDNs -->
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Main Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>

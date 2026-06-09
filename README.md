@@ -122,6 +122,29 @@ npm run start:prod
 npm run test
 ```
 
+### 5. Truy cập giao diện Web Dashboard
+Sau khi ứng dụng khởi chạy thành công, mở trình duyệt và truy cập:
+```text
+http://localhost:3000/
+```
+
+---
+
+## 🖥️ Giao diện Web Dashboard (Frontend)
+
+Mã nguồn của giao diện người dùng được lưu trữ hoàn toàn trong thư mục [public/](file:///d:/FishTankIot/fish-tank-web/public/):
+* **[index.html](file:///d:/FishTankIot/fish-tank-web/public/index.html):** Cấu trúc layout Dashboard sử dụng phong cách Glassmorphism nền tối.
+* **[style.css](file:///d:/FishTankIot/fish-tank-web/public/style.css):** Định nghĩa các tông màu HSL, hiệu ứng mờ kính backdrop-filter, các hiệu ứng động (animations) và giao diện responsive cho di động.
+* **[app.js](file:///d:/FishTankIot/fish-tank-web/public/app.js):** Logic kết nối WebSocket, vẽ biểu đồ Chart.js, cập nhật số liệu cảm biến realtime và truyền lệnh điều khiển về backend.
+
+### Cơ chế hoạt động của Frontend:
+1. **Khởi tạo dữ liệu:** Khi tải trang, Frontend gọi API `GET /api/telemetry/history` để vẽ biểu đồ và `GET /api/devices/state` để đồng bộ hóa trạng thái công tắc.
+2. **Cập nhật Realtime:** Lắng nghe các sự kiện qua WebSockets:
+   * `telemetry.update`: Cập nhật chỉ số đo, thanh tiến trình cảm biến và đẩy điểm mới lên đồ thị.
+   * `devices.state`: Cập nhật trạng thái ON/OFF của máy bơm, sục khí, chế độ Auto và đồng bộ bộ đếm Uptime.
+3. **Đếm thời gian chạy mượt mà:** Chạy bộ đếm giây cục bộ tăng dần mỗi 1 giây (client-side ticker) dựa trên Uptime nhận được từ backend giúp giao diện thay đổi thời gian chạy liên tục mà không cần gọi API liên tục.
+4. **Tương tác điều khiển:** Khi người dùng click công tắc, Frontend gửi yêu cầu HTTP POST (`/api/devices/pump`, `/api/devices/aerator`, `/api/devices/mode`) tới backend, từ đó đẩy lệnh điều khiển qua MQTT Broker.
+
 ---
 
 ## 📡 Các Chủ Đề MQTT (MQTT Topics)
@@ -149,7 +172,7 @@ Gửi các lệnh sau trực tiếp đến bot của bạn trên Telegram:
 
 | HTTP Method | Endpoint | Mô Tả |
 | :--- | :--- | :--- |
-| **GET** | `/` | Trả về trạng thái hoạt động của hệ thống (Health Check). |
+| **GET** | `/api/health` | Trả về trạng thái hoạt động của hệ thống (Health Check). |
 | **GET** | `/api/telemetry/latest` | Lấy dữ liệu cảm biến đo được mới nhất. |
 | **GET** | `/api/telemetry/history` | Lấy lịch sử dữ liệu cảm biến (Hỗ trợ query `?from=ISOString&to=ISOString`). |
 | **GET** | `/api/telemetry/stats` | Thống kê chỉ số min/max/avg (Hỗ trợ query `?from=ISOString&to=ISOString`). |

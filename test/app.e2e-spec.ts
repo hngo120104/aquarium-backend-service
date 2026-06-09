@@ -21,6 +21,15 @@ describe('AppController (e2e)', () => {
       .get('/')
       .expect(200)
       .expect((response) => {
+        expect(response.text).toContain('Aquarium IoT Dashboard');
+      });
+  });
+
+  it('/api/health (GET)', () => {
+    return request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200)
+      .expect((response) => {
         expect(response.body).toEqual(
           expect.objectContaining({
             name: 'fish-tank-backend',
@@ -34,10 +43,18 @@ describe('AppController (e2e)', () => {
     return request(app.getHttpServer())
       .get('/api/devices/state')
       .expect(200)
-      .expect({
-        pump: false,
-        aerator: false,
-        updatedAt: null,
+      .expect((response) => {
+        expect(response.body).toEqual({
+          pump: false,
+          aerator: false,
+          mode: 'manual',
+          online: false,
+          lastHeartbeat: null,
+          updatedAt: null,
+          pumpUptime: 0,
+          aeratorUptime: 0,
+          systemUptime: 0,
+        });
       });
   });
 

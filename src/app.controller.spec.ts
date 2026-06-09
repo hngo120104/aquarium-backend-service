@@ -15,6 +15,7 @@ describe('AppController', () => {
     getState: jest.fn(),
     setPump: jest.fn(),
     setAerator: jest.fn(),
+    setMode: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -30,7 +31,7 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
+  describe('health', () => {
     it('should return health status', () => {
       expect(appController.getHealth()).toEqual(
         expect.objectContaining({
